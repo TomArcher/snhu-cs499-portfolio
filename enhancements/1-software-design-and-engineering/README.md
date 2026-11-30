@@ -1,5 +1,7 @@
 # CS-499: Computer Science Capstone - Enhancement One - Software Design and Engineering
 
+[View enhanced application source code](./EventTrackerApp/)
+
 ## Artifact Description
 
 For the Software Design and Engineering enhancement, I selected Event Tracker, an Android application I originally developed for CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. Users can create, view, update, and delete events, and the application supports SMS reminders.
