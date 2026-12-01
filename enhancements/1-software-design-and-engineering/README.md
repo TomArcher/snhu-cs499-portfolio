@@ -4,7 +4,7 @@
 
 ## Artifact Description
 
-For the Software Design and Engineering enhancement, I selected Event Tracker, an Android application I originally developed for CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. Users can create, view, update, and delete events, and the application supports SMS reminders.
+For the Software Design and Engineering enhancement, I selected **Event Tracker**, an Android application I originally developed for CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. Users can create, view, update, and delete events, and the application supports SMS reminders.
 
 The original implementation performed database operations synchronously on the main application thread. Although this approach was adequate for the limited scope and data volume of the original course project, it could make the user interface unresponsive as data increased or database operations grew more complex. To address this limitation, I refactored the repository layer to run database operations asynchronously on a background thread, keeping the main thread responsive while those operations run.
 
