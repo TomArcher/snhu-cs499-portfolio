@@ -1,10 +1,10 @@
-# CS-499: Computer Science Capstone - Enhancement Two - Algorithms and Data Structure
+# CS-499: Computer Science Capstone - Enhancement Two - Algorithms and Data Structures
 
 [View enhanced application source code](./EventTrackerApp/)
 
 ## Artifact Description
 
-For the Algorithms and Data Structure enhancement, I continued working with **Event Tracker**, an Android application I originally developed for the course CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. The previous enhancement focused on improving the application's architecture by moving database operations off the main application thread.
+For the Algorithms and Data Structures enhancement, I continued working with **Event Tracker**, an Android application I originally developed for the course CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. The previous enhancement focused on improving the application's architecture by moving database operations off the main application thread.
 
 The original application supported creating, viewing, editing, and deleting individual events but did not support recurring events. Consequently, users who wanted to schedule regularly occurring activities, such as weekly appointments or annual birthdays, had to create each event individually.
 
