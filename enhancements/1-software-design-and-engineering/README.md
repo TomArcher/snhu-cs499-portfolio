@@ -1,6 +1,6 @@
 # CS-499: Computer Science Capstone - Enhancement One - Software Design and Engineering
 
-[View enhanced application source code](./EventTrackerApp/)
+[View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/1-software-design-and-engineering/EventTrackerApp)
 
 ## Artifact Description
 
