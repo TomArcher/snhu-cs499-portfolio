@@ -32,7 +32,7 @@ I separated the recurrence calculations into a `RecurrenceCalculator` class that
 
 One algorithmic challenge involved handling events scheduled for the 31st day of each month. Rather than introducing conditional logic for individual months and leap years, I used `Math.min()` to select the smaller value of the requested day and the number of days in the target month. This approach preserves the original recurrence rule while accommodating months of different lengths.
 
-The recurrence algorithms also calculate a starting index based on the requested date range. This eliminates the need to enumerate historical occurrences before generating the requested results. The occurrence generation algorithm has a time complexity of \\(O(n)\\), where \\(n\\) represents the number of recurrence pattern repetitions examined, and an auxiliary space complexity of \\(O(1)\\), excluding the returned collection of occurrences.
+The recurrence algorithms also calculate a starting index based on the requested date range. This eliminates the need to enumerate historical occurrences before generating the requested results. The occurrence generation algorithm has a time complexity of $O(n)$, where $n$ represents the number of recurrence pattern repetitions examined, and an auxiliary space complexity of $O(1)$, excluding the returned collection of occurrences.
 
 I integrated the recurrence calculations into the asynchronous repository architecture developed during the previous enhancement. The repository generates occurrences for the requested date range and sorts them chronologically by date and time. I also modified the existing SMS reminder functionality to use the same recurrence algorithms, thereby avoiding duplicate implementations of recurrence logic.
 
