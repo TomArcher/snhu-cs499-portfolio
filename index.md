@@ -1,17 +1,51 @@
+---
+title: Computer Science ePortfolio
+---
 
-# CS 499: Computer Science Capstone
+# Thomas Archer
 
-## Tom Archer
-Southern New Hampshire University
+Southern New Hampshire University  
+Bachelor of Science in Computer Science  
+CS-499: Computer Science Capstone
 
-### ePortfolio
+## Professional Self-Assessment
 
-This portfolio documents the enhancement of Event Tracker, an Android application originally developed for CS-360: Mobile Architecture and Programming.
+The professional self-assessment will be published here upon completion of the capstone project.
 
-The capstone project includes three enhancement categories:
+## Code Review
 
-1. **Software Engineering and Design:** Asynchronous database operations and multithreading.
-2. **Algorithms and Data Structures:** Recurring-event scheduling.
-3. **Databases:** Image attachments and database schema enhancements.
+The code review examines the original Event Tracker application, identifies opportunities for improvement, and presents the proposed enhancements.
 
-The portfolio will include the original and enhanced source code, a code review, enhancement narratives, and a professional self-assessment.
+[View Code Review](code-review/README.md)
+
+## Original Artifact
+
+Event Tracker is an Android application originally developed for CS-360: Mobile Architecture and Programming.
+
+[View Original Application](baseline/README.md)
+
+## Capstone Enhancements
+
+### Enhancement One: Software Design and Engineering
+
+Improved application architecture through asynchronous database operations, thread management, and lifecycle safeguards.
+
+[View Enhancement One](enhancements/1-software-design-and-engineering/README.md)
+
+### Enhancement Two: Algorithms and Data Structures
+
+Implemented recurring-event scheduling using dynamic occurrence generation, calendar arithmetic, and efficient data structures.
+
+[View Enhancement Two](enhancements/2-algorithms-and-data-structure/README.md)
+
+### Enhancement Three: Databases
+
+Focuses on database design, secure image attachment handling, data integrity, and explicit database schema migrations.
+
+Status: In progress.
+
+[View Enhancement Three](enhancements/3-databases/README.md)
+
+## Source Code Repository
+
+[View the GitHub Repository](https://github.com/TomArcher/snhu-cs499-portfolio)
