@@ -2,6 +2,8 @@
 
 [View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/1-software-design-and-engineering/EventTrackerApp)
 
+[Download enhancement narrative (Word)](./Enhancement%20One%20-%20Software%20Design%20and%20Engineering.docx)
+
 ## Artifact Description
 
 For the Software Design and Engineering enhancement, I selected **Event Tracker**, an Android application I originally developed for CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. Users can create, view, update, and delete events, and the application supports SMS reminders.

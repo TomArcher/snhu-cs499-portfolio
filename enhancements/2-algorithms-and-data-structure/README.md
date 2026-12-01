@@ -2,6 +2,8 @@
 
 [View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/2-algorithms-and-data-structure/EventTrackerApp)
 
+[Download enhancement narrative (Word)](./Enhancement%20Two%20-%20Algorithms%20and%20Data%20Structures.docx)
+
 ## Artifact Description
 
 For the Algorithms and Data Structures enhancement, I continued working with **Event Tracker**, an Android application I originally developed for the course CS-360: Mobile Architecture and Programming. The application was written in Java and uses the Room persistence library with a local SQLite database to manage event information. The previous enhancement focused on improving the application's architecture by moving database operations off the main application thread.
