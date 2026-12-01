@@ -2,7 +2,7 @@
 
 [View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/1-software-design-and-engineering/EventTrackerApp)
 
-[Download enhancement narrative (Word)](./Enhancement%20One%20-%20Software%20Design%20and%20Engineering.docx)
+[Original enhancement narrative (Word)](./Enhancement%20One%20-%20Software%20Design%20and%20Engineering.docx)
 
 ## Artifact Description
 
