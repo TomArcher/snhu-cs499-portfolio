@@ -83,7 +83,7 @@ public class EventRepository {
                         EventDatabase.class,
                         "event_tracker.db"
                 )
-                .fallbackToDestructiveMigration()
+                .addMigrations(EventDatabase.MIGRATION_4_5)
                 .build();
 
         eventDao = database.eventDao();
