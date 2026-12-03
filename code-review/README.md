@@ -12,4 +12,4 @@ enhancements in three areas:
 
 ## Video Presentation
 
-[Watch Code Review (YouTube)](https://youtu.be/SJVHX5IzwkE)
+[Watch Code Review (YouTube)](https://www.youtube.com/embed/SJVHX5IzwkE?cc_load_policy=1&cc_lang_pref=en)
