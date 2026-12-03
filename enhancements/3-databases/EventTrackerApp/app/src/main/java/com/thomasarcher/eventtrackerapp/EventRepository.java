@@ -24,10 +24,28 @@ import java.util.Locale;
 import java.time.LocalTime;
 import java.util.Comparator;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+
 /**
  * Provides a single access point for event database operations.
  */
 public class EventRepository {
+
+    // Define the maximum number of attachments per event.
+    public static final int MAX_ATTACHMENTS_PER_EVENT = 5;
+
+    // Define the maximum stored image size in bytes.
+    private static final int MAX_IMAGE_SIZE_BYTES = 1024 * 1024;
+
+    // Limit both the width and height of the processed image
+    // while preserving its aspect ratio.
+    private static final int MAX_IMAGE_DIMENSION = 1920;
 
     // Define the date format used by persisted events.
     private static final DateTimeFormatter EVENT_DATE_FORMATTER =
@@ -47,8 +65,10 @@ public class EventRepository {
     private static EventRepository eventRepository;
 
     // Data Access Object used to perform event database operations.
+    private final EventDatabase database;
     private final EventDao eventDao;
     private final UserDao userDao;
+    private final EventAttachmentDao eventAttachmentDao;
 
     // Execute database operations sequentially on a background thread.
     private final ExecutorService executor =
@@ -78,7 +98,7 @@ public class EventRepository {
      * @param context Application or activity context
      */
     private EventRepository(Context context) {
-        EventDatabase database = Room.databaseBuilder(
+        database = Room.databaseBuilder(
                         context.getApplicationContext(),
                         EventDatabase.class,
                         "event_tracker.db"
@@ -88,6 +108,7 @@ public class EventRepository {
 
         eventDao = database.eventDao();
         userDao = database.userDao();
+        eventAttachmentDao = database.eventAttachmentDao();
     }
 
     /**
@@ -276,6 +297,280 @@ public class EventRepository {
     }
 
     /**
+     * Verify that an event exists and belongs to the specified user.
+     *
+     * @param eventId Event ID
+     * @param userId Current user ID
+     * @throws SecurityException If the event does not exist
+     *                           or belongs to another user
+     */
+    private void validateEventOwnership(int eventId, int userId) {
+
+        Event event = eventDao.getEventById(eventId);
+
+        if (event == null || event.getUserId() != userId) {
+            throw new SecurityException(
+                    "Access to the requested event is denied.");
+        }
+    }
+
+    /**
+     * Decode, resize, and compress an image for database storage.
+     *
+     * @param context Application context
+     * @param uri URI of the selected image
+     * @return Compressed JPEG image data
+     * @throws IOException If the image cannot be processed
+     */
+    private byte[] processImage(Context context, Uri uri)
+            throws IOException {
+
+        // Retrieve the image dimensions without allocating a bitmap.
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+
+        try (InputStream stream =
+                     context.getContentResolver().openInputStream(uri)) {
+
+            BitmapFactory.decodeStream(stream, null, options);
+        }
+
+        // Reject invalid or unsupported image content.
+        if (options.outWidth <= 0 || options.outHeight <= 0) {
+            throw new IOException("Invalid or unsupported image.");
+        }
+
+        // Reduce memory consumption during image decoding.
+        options.inSampleSize = 1;
+
+        while (Math.max(options.outWidth, options.outHeight)
+                / options.inSampleSize > MAX_IMAGE_DIMENSION * 2) {
+
+            options.inSampleSize *= 2;
+        }
+
+        options.inJustDecodeBounds = false;
+
+        Bitmap bitmap;
+
+        // Decode the sampled image.
+        try (InputStream stream =
+                     context.getContentResolver().openInputStream(uri)) {
+
+            bitmap = BitmapFactory.decodeStream(stream, null, options);
+        }
+
+        if (bitmap == null) {
+            throw new IOException("Unable to decode image.");
+        }
+
+        try {
+            // Preserve the aspect ratio when resizing the image.
+            int largestDimension =
+                    Math.max(bitmap.getWidth(), bitmap.getHeight());
+
+            if (largestDimension > MAX_IMAGE_DIMENSION) {
+
+                float scale =
+                        (float) MAX_IMAGE_DIMENSION / largestDimension;
+
+                Bitmap resized = Bitmap.createScaledBitmap(
+                        bitmap,
+                        Math.max(1, Math.round(bitmap.getWidth() * scale)),
+                        Math.max(1, Math.round(bitmap.getHeight() * scale)),
+                        true);
+
+                if (resized != bitmap) {
+                    bitmap.recycle();
+                    bitmap = resized;
+                }
+            }
+
+            // Reduce JPEG quality until the storage limit is satisfied.
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+            for (int quality = 90; quality >= 10; quality -= 10) {
+
+                output.reset();
+
+                if (!bitmap.compress(
+                        Bitmap.CompressFormat.JPEG, quality, output)) {
+
+                    throw new IOException("Unable to compress image.");
+                }
+
+                if (output.size() <= MAX_IMAGE_SIZE_BYTES) {
+                    return output.toByteArray();
+                }
+            }
+
+            throw new IOException("Image exceeds the storage limit.");
+
+        } finally {
+            // Release the bitmap memory.
+            bitmap.recycle();
+        }
+    }
+
+    /**
+     * Process and store an image associated with an existing event.
+     *
+     * @param context Application context
+     * @param uri URI of the selected image
+     * @param eventId ID of the associated event
+     * @param userId ID of the current user
+     * @param callback Callback receiving the new attachment ID
+     */
+    public void insertAttachmentFromUri(
+            Context context,
+            Uri uri,
+            int eventId,
+            int userId,
+            RepositoryCallback<Long> callback) {
+
+        Context applicationContext = context.getApplicationContext();
+
+        executor.execute(() -> {
+            try {
+                // Verify event ownership before processing the image.
+                validateEventOwnership(eventId, userId);
+
+                // Decode, resize, and compress the selected image.
+                byte[] imageData = processImage(applicationContext, uri);
+
+                // Store the processed image using the existing insertion logic.
+                insertAttachment(eventId, userId, imageData, callback);
+
+            } catch (Exception error) {
+                mainHandler.post(() -> callback.onError(error));
+            }
+        });
+    }
+
+    /**
+     * Insert an image attachment asynchronously.
+     *
+     * @param eventId Associated event ID
+     * @param userId Current user ID
+     * @param imageData Image data
+     * @param callback Receive the attachment ID or an error
+     */
+    public void insertAttachment(
+            int eventId,
+            int userId,
+            byte[] imageData,
+            RepositoryCallback<Long> callback) {
+
+        executor.execute(() -> {
+            try {
+                // Validate the image data.
+                if (imageData == null || imageData.length == 0) {
+                    throw new IllegalArgumentException(
+                            "Image data is empty.");
+                }
+
+                if (imageData.length > MAX_IMAGE_SIZE_BYTES) {
+                    throw new IllegalArgumentException(
+                            "Image exceeds the maximum allowed size.");
+                }
+
+                long attachmentId = database.runInTransaction(() -> {
+
+                    // Verify event ownership.
+                    validateEventOwnership(eventId, userId);
+
+                    // Enforce the attachment limit.
+                    if (eventAttachmentDao.getAttachmentCount(eventId)
+                            >= MAX_ATTACHMENTS_PER_EVENT) {
+                        throw new IllegalStateException(
+                                "Maximum number of attachments reached.");
+                    }
+
+                    // Persist the attachment.
+                    return eventAttachmentDao.insert(
+                            new EventAttachment(eventId, imageData));
+                });
+
+                // Report successful insertion on the UI thread.
+                mainHandler.post(() -> callback.onSuccess(attachmentId));
+
+            } catch (Exception e) {
+                mainHandler.post(() -> callback.onError(e));
+            }
+        });
+    }
+
+    /**
+     * Retrieve the attachment IDs associated with an event.
+     *
+     * @param eventId Associated event ID
+     * @param userId Current user ID
+     * @param callback Receive the attachment IDs or an error
+     */
+    public void getAttachmentIds(
+            int eventId,
+            int userId,
+            RepositoryCallback<List<Integer>> callback) {
+
+        executor.execute(() -> {
+            try {
+                // Verify event ownership.
+                validateEventOwnership(eventId, userId);
+
+                // Retrieve the attachment IDs.
+                List<Integer> attachmentIds =
+                        eventAttachmentDao.getAttachmentIds(eventId);
+
+                // Deliver the results on the UI thread.
+                mainHandler.post(() ->
+                        callback.onSuccess(attachmentIds));
+
+            } catch (Exception e) {
+                mainHandler.post(() -> callback.onError(e));
+            }
+        });
+    }
+
+    /**
+     * Retrieve the image data for an attachment.
+     *
+     * @param eventId Associated event ID
+     * @param userId Current user ID
+     * @param attachmentId Attachment ID
+     * @param callback Receive the image data or an error
+     */
+    public void getAttachmentImage(
+            int eventId,
+            int userId,
+            int attachmentId,
+            RepositoryCallback<byte[]> callback) {
+
+        executor.execute(() -> {
+            try {
+                // Verify event ownership.
+                validateEventOwnership(eventId, userId);
+
+                // Verify that the attachment belongs to the event.
+                if (!eventAttachmentDao.getAttachmentIds(eventId)
+                        .contains(attachmentId)) {
+                    throw new SecurityException(
+                            "Access to the requested attachment is denied.");
+                }
+
+                // Retrieve the image data.
+                byte[] imageData =
+                        eventAttachmentDao.getImageData(attachmentId);
+
+                // Deliver the image data on the UI thread.
+                mainHandler.post(() -> callback.onSuccess(imageData));
+
+            } catch (Exception e) {
+                mainHandler.post(() -> callback.onError(e));
+            }
+        });
+    }
+
+    /**
      * Insert a new user asynchronously.
      *
      * @param user User to insert into the database
@@ -349,6 +644,44 @@ public class EventRepository {
             } catch (Exception e) {
 
                 // Deliver database errors on the UI thread.
+                mainHandler.post(() -> callback.onError(e));
+            }
+        });
+    }
+
+    /**
+     * Delete an image attachment asynchronously.
+     *
+     * @param eventId Associated event ID
+     * @param userId Current user ID
+     * @param attachmentId Attachment ID
+     * @param callback Receive the completion result or an error
+     */
+    public void deleteAttachment(
+            int eventId,
+            int userId,
+            int attachmentId,
+            RepositoryCallback<Void> callback) {
+
+        executor.execute(() -> {
+            try {
+                // Verify event ownership.
+                validateEventOwnership(eventId, userId);
+
+                // Verify that the attachment belongs to the event.
+                if (!eventAttachmentDao.getAttachmentIds(eventId)
+                        .contains(attachmentId)) {
+                    throw new SecurityException(
+                            "Access to the requested attachment is denied.");
+                }
+
+                // Delete the attachment.
+                eventAttachmentDao.delete(attachmentId);
+
+                // Report successful completion on the UI thread.
+                mainHandler.post(() -> callback.onSuccess(null));
+
+            } catch (Exception e) {
                 mainHandler.post(() -> callback.onError(e));
             }
         });

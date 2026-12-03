@@ -24,11 +24,11 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.EnumSet;
+import java.util.List;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.EnumSet;
-
-import java.time.DayOfWeek;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -39,6 +39,14 @@ import com.thomasarcher.eventtrackerapp.recurrence.RelativePosition;
 import com.thomasarcher.eventtrackerapp.recurrence.RelativeDayType;
 import com.thomasarcher.eventtrackerapp.recurrence.RecurrenceEndType;
 import com.thomasarcher.eventtrackerapp.recurrence.MonthlyRecurrenceType;
+
+import android.net.Uri;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.widget.ImageView;
 
 /**
  * Displays the screen used to create, edit, or delete an event.
@@ -60,6 +68,16 @@ public class EventDetailsFragment extends Fragment {
 
     // Tracks whether the user has changed any event information.
     private boolean isDirty = false;
+
+    // Register the image picker and process the selected image.
+    private final ActivityResultLauncher<String> imagePicker =
+            registerForActivityResult(
+                    new ActivityResultContracts.GetContent(),
+                    uri -> {
+                        if (uri != null) {
+                            handleSelectedImage(uri);
+                        }
+                    });
 
     /**
      * Required empty public constructor.
@@ -101,10 +119,16 @@ public class EventDetailsFragment extends Fragment {
         MaterialButton buttonRecurrence =
                 view.findViewById(R.id.buttonRecurrence);
 
+        MaterialButton buttonAttachments  =
+                view.findViewById(R.id.buttonAttachments);
+
         // We don't want to enable this button until we
         // have enough information (date) to support a
         // recurrence record.
         buttonRecurrence.setEnabled(false);
+
+        // Disable attachments until an existing event is loaded.
+        buttonAttachments.setEnabled(false);
 
         // Initialize the recurrence rule for the current editor.
         recurrenceRule = RecurrenceRule.none();
@@ -235,6 +259,7 @@ public class EventDetailsFragment extends Fragment {
             editTime.setEnabled(false);
             editDescription.setEnabled(false);
             buttonRecurrence.setEnabled(false);
+            buttonAttachments.setEnabled(false);
             buttonSave.setEnabled(false);
             buttonDelete.setEnabled(false);
 
@@ -305,6 +330,7 @@ public class EventDetailsFragment extends Fragment {
                     editDescription.setText(event.getDescription());
 
                     buttonDelete.setVisibility(View.VISIBLE);
+                    buttonAttachments.setVisibility(View.VISIBLE);
 
                     // Now that the loading has completed, allow the user to edit the event .
                     isLoadingEvent = false;
@@ -313,6 +339,7 @@ public class EventDetailsFragment extends Fragment {
                     editTime.setEnabled(true);
                     editDescription.setEnabled(true);
                     buttonRecurrence.setEnabled(true);
+                    buttonAttachments.setEnabled(true);
 
                     // Enable deletion after successfully loading the existing event.
                     buttonDelete.setEnabled(true);
@@ -340,6 +367,7 @@ public class EventDetailsFragment extends Fragment {
                     editTime.setEnabled(false);
                     editDescription.setEnabled(false);
                     buttonRecurrence.setEnabled(false);
+                    buttonAttachments.setEnabled(false);
                     buttonSave.setEnabled(false);
                     buttonDelete.setEnabled(false);
 
@@ -367,6 +395,10 @@ public class EventDetailsFragment extends Fragment {
         buttonRecurrence.setOnClickListener(v ->
                 showRecurrenceDialog(view));
 
+        // Open the attachment management dialog.
+        buttonAttachments.setOnClickListener(v ->
+                showAttachmentsDialog(view, repository, userId));
+
         // Confirm before permanently deleting an existing event.
         buttonDelete.setOnClickListener(v -> {
             if (eventToEdit == null) {
@@ -391,6 +423,7 @@ public class EventDetailsFragment extends Fragment {
                         editTime.setEnabled(false);
                         editDescription.setEnabled(false);
                         buttonRecurrence.setEnabled(false);
+                        buttonAttachments.setEnabled(false);
                         buttonSave.setEnabled(false);
                         buttonDelete.setEnabled(false);
                         buttonCancel.setEnabled(false);
@@ -490,6 +523,7 @@ public class EventDetailsFragment extends Fragment {
             editTime.setEnabled(false);
             editDescription.setEnabled(false);
             buttonRecurrence.setEnabled(false);
+            buttonAttachments.setEnabled(false);
             buttonDelete.setEnabled(false);
             buttonCancel.setEnabled(false);
 
@@ -593,6 +627,324 @@ public class EventDetailsFragment extends Fragment {
         editTitle.requestFocus();
 
         return view;
+    }
+
+    /**
+     * Process and store the image selected by the user.
+     *
+     * @param uri URI of the selected image
+     */
+    private void handleSelectedImage(Uri uri) {
+
+        View view = getView();
+
+        if (view == null || eventToEdit == null) {
+            return;
+        }
+
+        // Retrieve the repository and current user session.
+        EventRepository repository =
+                EventRepository.getInstance(requireContext());
+
+        SessionViewModel sessionViewModel =
+                new ViewModelProvider(requireActivity())
+                        .get(SessionViewModel.class);
+
+        int userId = sessionViewModel.getUserId();
+
+        // Disable attachment management while processing the image.
+        MaterialButton buttonAttachments =
+                view.findViewById(R.id.buttonAttachments);
+
+        buttonAttachments.setEnabled(false);
+
+        // Process and store the image without blocking the UI thread.
+        repository.insertAttachmentFromUri(
+                requireContext(),
+                uri,
+                eventToEdit.getId(),
+                userId,
+                new EventRepository.RepositoryCallback<Long>() {
+
+                    @Override
+                    public void onSuccess(Long attachmentId) {
+
+                        if (getView() != view) {
+                            return;
+                        }
+
+                        buttonAttachments.setEnabled(!isModifyingEvent);
+
+                        Snackbar.make(
+                                view,
+                                "Image attached successfully.",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+
+                        if (getView() != view) {
+                            return;
+                        }
+
+                        buttonAttachments.setEnabled(!isModifyingEvent);
+
+                        Snackbar.make(
+                                view,
+                                "Unable to attach image.",
+                                Snackbar.LENGTH_LONG
+                        ).show();
+                    }
+                });
+    }
+
+    /**
+     * Display the attachments associated with the current event.
+     *
+     * @param view Current event details view
+     * @param repository Event repository
+     * @param userId Current user ID
+     */
+    private void showAttachmentsDialog(
+            View view,
+            EventRepository repository,
+            int userId) {
+
+        if (eventToEdit == null) {
+            return;
+        }
+
+        repository.getAttachmentIds(
+                eventToEdit.getId(),
+                userId,
+                new EventRepository.RepositoryCallback<List<Integer>>() {
+
+                    @Override
+                    public void onSuccess(List<Integer> attachmentIds) {
+
+                        if (getView() != view) {
+                            return;
+                        }
+
+                        // Construct the attachment labels.
+                        String[] labels = new String[attachmentIds.size()];
+
+                        for (int i = 0; i < labels.length; i++) {
+                            labels[i] = "Image " + (i + 1);
+                        }
+
+                        // Construct the attachment management dialog.
+                        MaterialAlertDialogBuilder builder =
+                                new MaterialAlertDialogBuilder(requireContext())
+                                        .setTitle("Manage Attachments ("
+                                                + attachmentIds.size() + "/"
+                                                + EventRepository.MAX_ATTACHMENTS_PER_EVENT
+                                                + ")")
+                                        .setPositiveButton("Add Image", (dialog, which) ->
+                                                imagePicker.launch("image/*"))
+                                        .setNegativeButton("Close", null);
+
+                        if (attachmentIds.isEmpty()) {
+                            builder.setMessage("No attachments.");
+                        } else {
+                            builder.setItems(labels, (dialog, which) ->
+                                    showAttachmentImage(
+                                            view,
+                                            repository,
+                                            userId,
+                                            attachmentIds.get(which)));
+                        }
+
+                        AlertDialog dialog = builder.show();
+
+                        // Prevent additional attachments when the limit is reached.
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                                .setEnabled(attachmentIds.size() < EventRepository.MAX_ATTACHMENTS_PER_EVENT);
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+
+                        if (getView() != view) {
+                            return;
+                        }
+
+                        Snackbar.make(
+                                view,
+                                "Unable to load attachments.",
+                                Snackbar.LENGTH_LONG
+                        ).show();
+                    }
+                });
+    }
+
+    /**
+     * Retrieve and display an image associated with the current event.
+     *
+     * @param view Current event details view
+     * @param repository Event repository
+     * @param userId Current user ID
+     * @param attachmentId ID of the selected attachment
+     */
+    private void showAttachmentImage(
+            View view,
+            EventRepository repository,
+            int userId,
+            int attachmentId) {
+
+        if (eventToEdit == null) {
+            return;
+        }
+
+        // Retrieve the image data without blocking the UI thread.
+        repository.getAttachmentImage(
+                eventToEdit.getId(),
+                userId,
+                attachmentId,
+                new EventRepository.RepositoryCallback<byte[]>() {
+
+                    @Override
+                    public void onSuccess(byte[] imageData) {
+
+                        if (getView() != view) {
+                            return;
+                        }
+
+                        // Decode the stored JPEG image.
+                        Bitmap bitmap = imageData == null
+                                ? null
+                                : BitmapFactory.decodeByteArray(
+                                imageData, 0, imageData.length);
+
+                        if (bitmap == null) {
+                            Snackbar.make(
+                                    view,
+                                    "Unable to decode image.",
+                                    Snackbar.LENGTH_LONG
+                            ).show();
+
+                            return;
+                        }
+
+                        // Create an image view that preserves the aspect ratio.
+                        ImageView imageView =
+                                new ImageView(requireContext());
+
+                        imageView.setImageBitmap(bitmap);
+                        imageView.setAdjustViewBounds(true);
+                        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                        imageView.setContentDescription("Event attachment");
+
+                        // Display the selected image.
+                        new MaterialAlertDialogBuilder(requireContext())
+                                .setTitle("Attachment")
+                                .setView(imageView)
+                                .setNegativeButton("Close", null)
+                                .setPositiveButton("Remove", (dialog, which) ->
+                                        confirmAttachmentRemoval(
+                                                view,
+                                                repository,
+                                                userId,
+                                                attachmentId))
+                                .show();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+
+                        if (getView() != view) {
+                            return;
+                        }
+
+                        Snackbar.make(
+                                view,
+                                "Unable to retrieve image.",
+                                Snackbar.LENGTH_LONG
+                        ).show();
+                    }
+                });
+    }
+
+    /**
+     * Confirm and remove the selected attachment.
+     *
+     * @param view Current event details view
+     * @param repository Event repository
+     * @param userId Current user ID
+     * @param attachmentId ID of the selected attachment
+     */
+    private void confirmAttachmentRemoval(
+            View view,
+            EventRepository repository,
+            int userId,
+            int attachmentId) {
+
+        if (getView() != view || eventToEdit == null
+                || isModifyingEvent) {
+            return;
+        }
+
+        int eventId = eventToEdit.getId();
+
+        // Confirm before removing the attachment from the event.
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Remove Attachment")
+                .setMessage("Remove this image from the event?\n\n"
+                        + "The original image will not be deleted.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Remove", (dialog, which) -> {
+
+                    MaterialButton buttonAttachments =
+                            view.findViewById(R.id.buttonAttachments);
+
+                    // Prevent additional attachment operations.
+                    buttonAttachments.setEnabled(false);
+
+                    // Delete the attachment without blocking the UI thread.
+                    repository.deleteAttachment(
+                            eventId,
+                            userId,
+                            attachmentId,
+                            new EventRepository.RepositoryCallback<Void>() {
+
+                                @Override
+                                public void onSuccess(Void result) {
+
+                                    if (getView() != view) {
+                                        return;
+                                    }
+
+                                    buttonAttachments.setEnabled(
+                                            !isModifyingEvent);
+
+                                    Snackbar.make(
+                                            view,
+                                            "Attachment removed successfully.",
+                                            Snackbar.LENGTH_SHORT
+                                    ).show();
+                                }
+
+                                @Override
+                                public void onError(Exception error) {
+
+                                    if (getView() != view) {
+                                        return;
+                                    }
+
+                                    buttonAttachments.setEnabled(
+                                            !isModifyingEvent);
+
+                                    Snackbar.make(
+                                            view,
+                                            "Unable to remove attachment.",
+                                            Snackbar.LENGTH_LONG
+                                    ).show();
+                                }
+                            });
+                })
+                .show();
     }
 
     /**
@@ -1390,6 +1742,9 @@ public class EventDetailsFragment extends Fragment {
         view.findViewById(R.id.editTime).setEnabled(true);
         view.findViewById(R.id.editDescription).setEnabled(true);
         view.findViewById(R.id.buttonRecurrence).setEnabled(true);
+        view.findViewById(R.id.buttonAttachments)
+                .setEnabled(eventToEdit != null);
+
         view.findViewById(R.id.buttonCancel).setEnabled(true);
 
         // Allow deletion only when editing an existing event.

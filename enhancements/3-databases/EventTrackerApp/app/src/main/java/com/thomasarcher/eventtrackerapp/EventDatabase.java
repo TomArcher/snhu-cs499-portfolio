@@ -63,4 +63,11 @@ public abstract class EventDatabase extends RoomDatabase {
      * @return UserDao instance
      */
     public abstract UserDao userDao();
+
+    /**
+     * Return the Data Access Object (DAO) for attachment operations.
+     *
+     * @return EventAttachmentDao instance
+     */
+    public abstract EventAttachmentDao eventAttachmentDao();
 }
