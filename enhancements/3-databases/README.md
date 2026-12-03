@@ -2,7 +2,7 @@
 
 [View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/3-databases/EventTrackerApp)
 
-[Original enhancement narrative (Word)](./Enhancement%20Three%20-%20Database.docx)
+[Original enhancement narrative (Word)](./Enhancement%20Three%20-%20Databases.docx)
 
 ## Artifact Description
 
