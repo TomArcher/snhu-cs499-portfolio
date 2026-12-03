@@ -13,7 +13,7 @@ The capstone project builds upon the original application through three cumulati
 - [Original Application (Baseline)](baseline/README.md)
 - [Code Review](code-review/README.md)
 - [Enhancement One: Software Design and Engineering](enhancements/1-software-design-and-engineering/README.md)
-- [Enhancement Two: Algorithms and Data Structures](enhancements/2-algorithms-and-data-structure/README.md)
+- [Enhancement Two: Algorithms and Data Structures](enhancements/2-algorithms-and-data-structures/README.md)
 - [Enhancement Three: Databases](enhancements/3-databases/README.md)
 
 Each enhancement directory contains the application source code and an associated narrative describing the enhancement, the skills demonstrated, and the alignment with the course outcomes.

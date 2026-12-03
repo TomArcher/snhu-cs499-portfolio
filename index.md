@@ -36,7 +36,7 @@ Improved application architecture through asynchronous database operations, thre
 
 Implemented recurring-event scheduling using dynamic occurrence generation, calendar arithmetic, and efficient data structures.
 
-[View Enhancement Two](enhancements/2-algorithms-and-data-structure/README.md)
+[View Enhancement Two](enhancements/2-algorithms-and-data-structures/README.md)
 
 ### Enhancement Three: Databases
 
