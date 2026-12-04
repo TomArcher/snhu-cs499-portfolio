@@ -40,9 +40,7 @@ Implemented recurring-event scheduling using dynamic occurrence generation, cale
 
 ### Enhancement Three: Databases
 
-Focuses on database design, secure image attachment handling, data integrity, and explicit database schema migrations.
-
-Status: In progress.
+Implemented secure image attachment handling, data integrity, and explicit database schema migrations.
 
 [View Enhancement Three](enhancements/3-databases/README.md)
 
