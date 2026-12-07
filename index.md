@@ -1,10 +1,4 @@
----
-title: CS-499: Computer Science Capstone ePortfolio
----
-
 # Thomas Archer
-
-**Computer Science ePortfolio**
 
 Southern New Hampshire University  
 Bachelor of Science in Computer Science  
