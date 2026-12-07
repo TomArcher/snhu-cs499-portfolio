@@ -1,4 +1,4 @@
-# CS-499: Computer Science Capstone - Enhancement Two - Algorithms and Data Structures
+# Enhancement Two - Algorithms and Data Structures
 
 [View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/2-algorithms-and-data-structures/EventTrackerApp)
 

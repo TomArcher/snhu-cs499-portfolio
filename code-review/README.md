@@ -1,6 +1,4 @@
-# CS-499: Computer Science Capstone - Code Review
-
-## Overview
+# Code Review
 
 This code review examines the original Event Tracker application,
 identifies opportunities for improvement, and presents the proposed

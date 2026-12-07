@@ -1,4 +1,4 @@
-# CS-499: Computer Science Capstone - Enhancement Three - Databases
+# Enhancement Three - Databases
 
 [View enhanced application source code](https://github.com/TomArcher/snhu-cs499-portfolio/tree/main/enhancements/3-databases/EventTrackerApp)
 

@@ -1,5 +1,5 @@
 ---
-title: Computer Science ePortfolio
+title: CS-499: Computer Science Capstone ePortfolio
 ---
 
 # Thomas Archer
