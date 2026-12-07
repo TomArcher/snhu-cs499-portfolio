@@ -12,6 +12,8 @@ CS-499: Computer Science Capstone
 
 ## Professional Self-Assessment
 
+The professional self-assessment reflects on my professional experience, academic development, computer science competencies, and postgraduate research interests.
+
 [View Professional Self-Assessment](self-assessment/self-assessment.md)
 
 ## Code Review
