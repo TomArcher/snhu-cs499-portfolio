@@ -1,8 +1,7 @@
 # Thomas Archer
 
-Southern New Hampshire University  
+Southern New Hampshire University
 Bachelor of Science in Computer Science  
-CS-499: Computer Science Capstone
 
 ## Professional Self-Assessment
 
