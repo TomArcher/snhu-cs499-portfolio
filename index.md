@@ -2,14 +2,17 @@
 title: Computer Science ePortfolio
 ---
 
-Thomas Archer
+# Thomas Archer
+
+**Computer Science ePortfolio**
+
 Southern New Hampshire University  
 Bachelor of Science in Computer Science  
 CS-499: Computer Science Capstone
 
 ## Professional Self-Assessment
 
-[View self-assessment](./self-assessment/self-assessment.md)
+[View Professional Self-Assessment](self-assessment/self-assessment.md)
 
 ## Code Review
 
@@ -29,19 +32,19 @@ Event Tracker is an Android application originally developed for CS-360: Mobile 
 
 Improved application architecture through asynchronous database operations, thread management, and lifecycle safeguards.
 
-[View Enhancement Narrative and CodeOne](enhancements/1-software-design-and-engineering/README.md)
+[View Enhancement Narrative and Code](enhancements/1-software-design-and-engineering/README.md)
 
 ### Enhancement Two: Algorithms and Data Structures
 
 Implemented recurring-event scheduling using dynamic occurrence generation, calendar arithmetic, and efficient data structures.
 
-[View Enhancement Narrative and CodeTwo](enhancements/2-algorithms-and-data-structures/README.md)
+[View Enhancement Narrative and Code](enhancements/2-algorithms-and-data-structures/README.md)
 
 ### Enhancement Three: Databases
 
 Implemented secure image attachment handling, data integrity, and explicit database schema migrations.
 
-[View Enhancement Narrative and CodeThree](enhancements/3-databases/README.md)
+[View Enhancement Narrative and Code](enhancements/3-databases/README.md)
 
 ## Source Code Repository
 
