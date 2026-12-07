@@ -10,8 +10,9 @@ The capstone project builds upon the original application through three cumulati
 
 ## Repository Contents
 
-- [Original Application (Baseline)](baseline/README.md)
+- [Professional Self-Assessment](self-assessment/README.md)
 - [Code Review](code-review/README.md)
+- [Original Application (Baseline)](baseline/README.md)
 - [Enhancement One: Software Design and Engineering](enhancements/1-software-design-and-engineering/README.md)
 - [Enhancement Two: Algorithms and Data Structures](enhancements/2-algorithms-and-data-structures/README.md)
 - [Enhancement Three: Databases](enhancements/3-databases/README.md)

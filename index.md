@@ -7,7 +7,7 @@ Bachelor of Science in Computer Science
 
 The professional self-assessment reflects on my professional experience, academic development, computer science competencies, and postgraduate research interests.
 
-[View Professional Self-Assessment](self-assessment/self-assessment.md)
+[View Professional Self-Assessment](self-assessment/README.md)
 
 ## Code Review
 
