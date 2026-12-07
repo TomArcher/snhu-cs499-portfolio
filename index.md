@@ -1,6 +1,6 @@
 # Thomas Archer
 
-Southern New Hampshire University
+Southern New Hampshire University  
 Bachelor of Science in Computer Science  
 
 ## Professional Self-Assessment
