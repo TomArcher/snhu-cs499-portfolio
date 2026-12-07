@@ -10,7 +10,7 @@ CS-499: Computer Science Capstone
 
 ## Professional Self-Assessment
 
-The professional self-assessment will be published here upon completion of the capstone project.
+[View self-assessment](./self-assessment/self-assessment.md)
 
 ## Code Review
 
@@ -30,19 +30,19 @@ Event Tracker is an Android application originally developed for CS-360: Mobile 
 
 Improved application architecture through asynchronous database operations, thread management, and lifecycle safeguards.
 
-[View Enhancement One](enhancements/1-software-design-and-engineering/README.md)
+[View Enhancement Narrative and CodeOne](enhancements/1-software-design-and-engineering/README.md)
 
 ### Enhancement Two: Algorithms and Data Structures
 
 Implemented recurring-event scheduling using dynamic occurrence generation, calendar arithmetic, and efficient data structures.
 
-[View Enhancement Two](enhancements/2-algorithms-and-data-structures/README.md)
+[View Enhancement Narrative and CodeTwo](enhancements/2-algorithms-and-data-structures/README.md)
 
 ### Enhancement Three: Databases
 
 Implemented secure image attachment handling, data integrity, and explicit database schema migrations.
 
-[View Enhancement Three](enhancements/3-databases/README.md)
+[View Enhancement Narrative and CodeThree](enhancements/3-databases/README.md)
 
 ## Source Code Repository
 
