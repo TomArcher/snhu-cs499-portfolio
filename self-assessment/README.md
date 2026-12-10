@@ -1,5 +1,7 @@
 # Professional Self-Assessment
 
+[Original Professional Self-Assessment (Word)](./Professional%20Self-Assessment.docx)
+
 ## Professional Introduction
 
 When I began pursuing my Bachelor of Science in Computer Science at Southern New Hampshire University (SNHU), I had already spent approximately four decades in the software industry, including more than 20 years at Microsoft. Throughout my career, I have held positions involving software development, software architecture, developer documentation, release management, and artificial intelligence (AI). I have also authored or co-authored nine programming books and co-founded CodeGuru, which became the world's most popular Windows development website in terms of traffic and page impressions.
